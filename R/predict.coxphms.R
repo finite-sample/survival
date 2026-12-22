@@ -15,7 +15,7 @@ predict.coxphms <- function(object, newdata,
     else reference <- match.arg(reference)
 
     if (type=="lp" || type=="risk") {
-        # this is a common and simple case, so dispose of it first
+        if (se.fit) stop("se.fit is not available for multistate Cox predictions")
         beta <- coef(object, matrix=TRUE)
         if (missing(newdata)) X <- model.matrix(object)
         else X <- model.matrix(object, data=newdata)
