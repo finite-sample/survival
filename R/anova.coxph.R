@@ -28,7 +28,7 @@ anova.coxph <- function (object, ...,  test = 'Chisq') {
         # coxme and coxphms models get sent elsewhere
         is.coxme <-  sapply(object, function(x) inherits(x, "coxme"))
         is.multi <-  sapply(object, function(x) inherits(x, "coxphms"))
-        if (any(is.multi)) return(anova.coxphms(object, test=test))
+        if (any(is.multi)) return(anova.coxphms(object))
         
         if (any(is.coxme)) {
             # We need the anova.coxmelist function from coxme
@@ -50,7 +50,6 @@ anova.coxph <- function (object, ...,  test = 'Chisq') {
     #  (This does not work for penalized terms.)
     # Remember to propogate any the method argument
     mtie <- object$method
-    if (inherits(object, "coxphms")) return(anova.coxphms(object, test=test))
     if (length(object$rscore)>0)
         stop("Can't do anova tables with robust variances")
     
@@ -123,8 +122,4 @@ anova.coxph <- function (object, ...,  test = 'Chisq') {
 		   "\nTerms added sequentially (first to last)\n", 
 		   sep = "")
     structure(table, heading = title, class = c("anova", "data.frame"))
-}
-
-anova.coxphms <- function(object, ..., test="chisq") {
-    stop("anova method not yet available for multi-state coxph fits")
 }
