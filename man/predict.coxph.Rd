@@ -37,7 +37,8 @@ the expected number of events given the covariates and follow-up time
 The survival probability for a subject is equal to exp(-expected).
 }
 \item{se.fit}{
-if TRUE, pointwise standard errors are produced for the predictions. 
+If TRUE, compute pointwise standard errors for the predictions.
+This option is unavailable for multistate Cox models.
 }
 \item{na.action}{
   applies only when the \code{newdata} argument is present, and defines
