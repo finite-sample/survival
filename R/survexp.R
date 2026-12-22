@@ -1,4 +1,3 @@
-# Automatically generated from the noweb directory
 survexp <- function(formula, data,
         weights, subset, na.action, rmap, times,
         method=c("ederer", "hakulinen", "conditional", "individual.h", 

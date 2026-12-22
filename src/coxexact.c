@@ -1,4 +1,3 @@
-/* Automatically generated from the noweb directory */
 #include <math.h>
 #include "survS.h"
 #include "survproto.h"

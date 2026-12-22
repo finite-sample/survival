@@ -1,4 +1,3 @@
-# Automatically generated from the noweb directory
 #
 #  Residuals for survreg objects
 residuals.survreg <- function(object, type=c('response', 'deviance',

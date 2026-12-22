@@ -1,4 +1,3 @@
-# Automatically generated from the noweb directory
 survfit.coxph <-
   function(formula, newdata, se.fit=TRUE, conf.int=.95, individual=FALSE,
             stype=2, ctype, 

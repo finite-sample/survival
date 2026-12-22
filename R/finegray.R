@@ -1,4 +1,3 @@
-# Automatically generated from the noweb directory
 finegray <- function(formula, data, weights, subset, na.action= na.pass,
                      etype, prefix="fg", count="", id, timefix=TRUE) {
     Call <- match.call()

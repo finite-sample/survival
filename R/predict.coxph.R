@@ -1,4 +1,3 @@
-# Automatically generated from the noweb directory
 predict.coxph <- function(object, newdata, 
                        type=c("lp", "risk", "expected", "terms", "survival"),
                        se.fit=FALSE, na.action=na.pass,

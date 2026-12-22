@@ -8,6 +8,6 @@ A ToDo file lists additions and issues that I am thinking of. New things get add
 
 I am happy to receive pull requests but will not accept them until I i. pull a copy down to my development area ii. merge with the current master and iii. run CMD check. If I make any small tweaks (such as the inst/NEWS.Rd entry) I'll merge it back via my branch. Unfortunately, I am often quite slow.
 
-A large portion of the source is found in the noweb directory, and is based on the literate programming ideas of Knuth. Any file in the R or src directories that starts with an "automatically generated ..." comment should NOT be modified directly, instead work with the noweb source.  Noweb allows interleaving substantial documentation along with the code and has allowed for deeper documentation of the methods.  Note that good practice would be to make derived files such as R/tmerge.R "on the fly" using a configure script; that way there would not be a danger of someone trying to modify the derived file rather than the actual source (noweb/tmerge.Rnw).  However, I was not able to create a configure file that worked reliably on all platforms, adding the (redundant) .R files allow the package to be more easily loaded.
-
-However, much as I like the noweb approach, it is clear that very few have adopted it. Thus I will be migrating away as modifications are made to routines, this has already happened to several (see lines commented out in noweb/Makefile).  The extended information on formulas and algorithms currently in the noweb source will be gathered in the methods vignette.  The noweb directory will shrink over time.
+Edit package code directly in `R/` and `src/`. The [noweb notes](noweb/Readme)
+preserve historical descriptions of the algorithms. Their code excerpts
+can differ from the current implementations.

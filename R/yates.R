@@ -1,4 +1,3 @@
-# Automatically generated from the noweb directory
 cmatrix <- function(fit, term, 
                     test =c("global", "trend", "pairwise", "mean"),
                     levels, assign) {

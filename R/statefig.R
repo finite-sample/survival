@@ -1,4 +1,3 @@
-# Automatically generated from the noweb directory
 statefig <- function(layout, connect, margin=.03, box=TRUE,
                      cex=1, col=1, lwd=1, lty=1, bcol= col,
                      acol=col, alwd = lwd, alty= lty, offset=0) {
