@@ -63,8 +63,11 @@ predict.coxph <- function(object, newdata,
 
     # This will be needed if there are strata, and is cheap to compute
     strat.term <- untangle.specials(Terms, "strata")
+    strat.interaction <- has.strata && !missing(newdata) &&
+        any(attr(Terms, "factors")[strat.term$vars, attr(Terms, "order") > 1,
+                                   drop=FALSE] > 0)
     if (se.fit || type=='terms' || (!missing(newdata) && type=="expected") ||
-        (has.strata && (reference=="strata") || type=="expected") ||
+        (has.strata && reference=="strata") || type=="expected" || strat.interaction ||
         (reference=="zero" && any(object[["means"]] !=0))) {
         use.x <- TRUE
         if (is.null(object[['x']]) || has.weights || has.offset ||
@@ -131,7 +134,9 @@ predict.coxph <- function(object, newdata,
             if (any(is.na(match(levels(newstrat), levels(oldstrat))))) 
                 stop("New data has a strata not found in the original model")
             else newstrat <- factor(newstrat, levels=levels(oldstrat)) #give it all
-            if (length(strat.term$terms))
+            # Keep strata during contrast coding when they enter an interaction.
+            if (strat.interaction) newx <- model.matrix(object, data=mf2)
+            else if (length(strat.term$terms))
                 newx <- model.matrix(Terms2[-strat.term$terms], mf2,
                              contr=object$contrasts)[,-1,drop=FALSE]
             else newx <- model.matrix(Terms2, mf2,
