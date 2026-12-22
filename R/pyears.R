@@ -1,4 +1,3 @@
-# Automatically generated from the noweb directory
 pyears <- function(formula, data,
         weights, subset, na.action, rmap,
         ratetable, scale=365.25,  expect=c('event', 'pyears'),

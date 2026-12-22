@@ -1,4 +1,3 @@
-# Automatically generated from the noweb directory
 agreg.fit <- function(x, y, strata, offset, init, control,
                         weights, method, rownames, resid=TRUE, nocenter=NULL)
     {

@@ -1,4 +1,3 @@
-# Automatically generated from the noweb directory
 tmerge <- function(data1, data2, id, ..., tstart, tstop, options) {
     Call <- match.call()
     # The function wants to recognize special keywords in the

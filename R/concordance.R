@@ -1,4 +1,3 @@
-# Automatically generated from the noweb directory
 concordance <- function(object, ...) 
     UseMethod("concordance")
 

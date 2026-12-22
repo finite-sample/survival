@@ -1,4 +1,3 @@
-# Automatically generated from the noweb directory
 # Replaced by concordance.R; this code now deprecated and will eventually be
 #  removed
 survConcordance <- function(formula, data,

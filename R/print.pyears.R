@@ -1,4 +1,3 @@
-# Automatically generated from the noweb directory
 print.pyears <- function(x, ...) {
     if (!is.null(cl<- x$call)) {
         cat("Call:\n")
