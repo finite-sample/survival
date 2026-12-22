@@ -49,7 +49,8 @@ summary.survfitms <- function(object, times, censored=FALSE,
             if (is.matrix(x)) {
                 temp <- apply(x, 2, fx, indx=indx)
                 # don't return a vector when only 1 time point is given
-                if (is.matrix(temp)) temp else matrix(temp, nrow=1)
+                if (is.matrix(temp)) temp else
+                    matrix(temp, nrow=1, dimnames=list(NULL, colnames(x)))
             }
             else fx(x, indx)
         }
@@ -91,10 +92,13 @@ summary.survfitms <- function(object, times, censored=FALSE,
             }
             else {
                 sindx <- rep(1:nstrat, fit$strata)
+                groups <- unname(split(seq_along(sindx), sindx))
                 for (i in c("n.enter", "n.censor", "n.transition")) {
-                    if (!is.null(fit[[i]]))
-                        fit[[i]] <- unlist(lapply(1:nstrat, function(j) 
-                                     delta(fit[[i]][sindx==j], index[sindx==j])))
+                    if (!is.null(fit[[i]])) {
+                        parts <- lapply(groups, function(j)
+                            delta(ssub(fit[[i]], j), index[j]))
+                        fit[[i]] <- do.call(rbind, parts)
+                    }
                 }
                 # the "factor" is needed for the case that a strata has no
                 #  events at all, only censored and hence 0 lines of output
