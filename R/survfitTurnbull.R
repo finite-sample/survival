@@ -190,15 +190,6 @@ survfitTurnbull <- function(x, y, weights,
 	    tfit <- survfitKM(tempx, tempy, weights=c(wt[status<2], wt2),
                               se.fit= se.fit, conf.int=conf.int, 
                               conf.type= conf.type, ...)
-
-	    if (FALSE) {
-                # these lines are in for debugging: change the above to 
-                #  " if (TRUE)" to turn on the printing
-                cat("\n Iteration = ", iter, "\n")
-		cat("survival=",
-		    format(round(tfit$surv[tfit$n.event>0],3)),  "\n")
-		cat(" weights=", format(round(wt2,3)), "\n")
-		}
             stemp <- tfit$surv[match(jtimes, tfit$time)] 
             if (iter%%5<2) eps <- 1  #only check eps for a pair of EM iters
             else eps <- max(abs(old-stemp))

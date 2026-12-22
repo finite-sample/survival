@@ -117,15 +117,6 @@ survfit.coxph <-
           }
 
       }
-      if (FALSE) {
-      if (!is.null(mf)){
-          y2 <- object[['y']]
-          if (!is.null(y2)) {
-              if (ncol(y2) != ncol(Y) || length(y2) != length(Y))
-                  stop("Could not reconstruct the y vector")
-          }
-      }
-      }
       type <- attr(Y, 'type')
       if (!type %in% c("right", "counting", "mright", "mcounting"))
           stop("Cannot handle \"", type, "\" type survival data")
