@@ -66,6 +66,9 @@ p4 <- predict(fit2, type='lp', se=T)
 p5 <- predict(fit1, type='lp', se=T)
 # aeq(p3$fit + attr(p3$fit, 'constant'), p4$fit)  #R is missing the attribute
 aeq(p4$fit, p5$fit)
-aeq(p3$se.fit, p4$se.fit)  #this one should be false
+# The centered polynomial term excludes uncertainty in the intercept.
+z <- sweep(model.matrix(fit2), 2, fit2$means)[, 2:3]
+v <- vcov(fit2)[2:3, 2:3]
+aeq(p3$se.fit, sqrt(diag(z %*% v %*% t(z))))
 aeq(p4$se.fit, p5$se.fit)  #this one true
 
