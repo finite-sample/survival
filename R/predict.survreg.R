@@ -39,6 +39,8 @@ predict.survreg <-
     if (!missing(newdata)){
         newframe <- stats::model.frame(Terms, data=newdata, na.action= na.action,
                                 xlev=object$xlevels)
+        offset <- model.offset(newframe)
+        if (is.null(offset)) offset <- 0
         na.action.used <- attr(newframe, 'na.action')
         }
     else na.action.used <- object$na.action
@@ -65,7 +67,6 @@ predict.survreg <-
 	    else newstrat <- strata(newframe[,temp$vars], shortlabel=TRUE)
 	    strata <- match(newstrat, levels(strata.keep))
 	    x <- model.matrix(object, newframe)
-	    offset <- model.offset(newframe)
 	    }
 	}
 
@@ -79,7 +80,6 @@ predict.survreg <-
         else {
             x <- model.matrix(object, newframe)
             strata <- rep(1L, nrow(x))
-            offset <- 0
         }
     }
     scale <- object$scale[strata]
@@ -122,7 +122,7 @@ predict.survreg <-
 	}
     else if (type=='quantile' || type=='uquantile') {
 	if (missing(newdata)) pred <- object$linear.predictors
-	else  pred <- x %*% coef 
+	else  pred <- x %*% coef + offset
 	# "pred" is the mean of the distribution,
 	#   now add quantiles and then invert
 	qq <- dd$quantile(p, object$parm)
