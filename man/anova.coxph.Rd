@@ -16,6 +16,7 @@
 other choices result in no test being done.}
 }
 \details{
+  Analysis of deviance is not available for multistate Cox models.
   Specifying a single object gives a sequential analysis of deviance
   table for that fit.  That is, the reductions in the model
   Cox log-partial-likelihood
