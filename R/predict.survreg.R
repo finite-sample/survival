@@ -186,17 +186,14 @@ predict.survreg <-
         if (se.fit){
             se<-matrix(ncol=nterms,nrow=NROW(x))
             dimnames(se)<-list(rownames(x),names(asgn))
-            R<-object$var
         }
-        for (i in 1:nterms){
-            ii<-asgn[[i]]
-            pred[,i]<-x[,ii,drop=FALSE]%*%(coef[ii])
-            if (se.fit){
-                for(j in (1:NROW(x))){
-                    xi<-x[j,ii,drop=FALSE]*(coef[ii])
-                    vci<-R[ii,ii]
-                    se[j,i]<-sqrt(sum(xi%*% vci %*%t( xi)))
-                }
+        for (i in seq_len(nterms)) {
+            ii <- asgn[[i]]
+            xi <- x[,ii,drop=FALSE]
+            pred[,i] <- xi %*% coef[ii]
+            if (se.fit) {
+                vci <- object$var[ii,ii,drop=FALSE]
+                se[,i] <- sqrt(rowSums((xi %*% vci) * xi))
             }
         }
         if (!is.null(terms)){
