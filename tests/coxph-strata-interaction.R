@@ -13,3 +13,8 @@ for (ref in c("strata", "sample", "zero")) {
               all.equal(unname(p$se.fit), unname(expected$se.fit[rows])),
               all.equal(p$fit, predict(a, nd, reference=ref)))
 }
+
+# The fitted means and factor levels suffice for sample-centered predictions.
+expected <- predict(a, nd, reference="sample")
+rm(d)
+stopifnot(all.equal(predict(a, nd, reference="sample"), expected))

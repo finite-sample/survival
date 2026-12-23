@@ -67,7 +67,7 @@ predict.coxph <- function(object, newdata,
         any(attr(Terms, "factors")[strat.term$vars, attr(Terms, "order") > 1,
                                    drop=FALSE] > 0)
     if (se.fit || type=='terms' || (!missing(newdata) && type=="expected") ||
-        (has.strata && reference=="strata") || type=="expected" || strat.interaction ||
+        (has.strata && reference=="strata") || type=="expected" || (strat.interaction && has.offset) ||
         (reference=="zero" && any(object[["means"]] !=0))) {
         use.x <- TRUE
         if (is.null(object[['x']]) || has.weights || has.offset ||
@@ -100,12 +100,12 @@ predict.coxph <- function(object, newdata,
         }
     }
     else {
-        # I won't need strata in this case either
-        if (has.strata) {
+        # Keep strata for interaction coding without rebuilding the training frame.
+        if (has.strata && !strat.interaction) {
             Terms2  <- drop.special(Terms2, attr(Terms2, "specials")$strata)
             has.strata <- FALSE  #remaining routine never needs to look
         }
-        oldstrat <- rep(0L, n)
+        oldstrat <- NULL
         offset <- 0
         use.x <- FALSE
     }
@@ -131,9 +131,11 @@ predict.coxph <- function(object, newdata,
         if (has.strata) {
             if (length(strat.term$vars)==1) newstrat <- mf2[[strat.term$vars]]
             else newstrat <- strata(mf2[,strat.term$vars], shortlabel=TRUE)
-            if (any(is.na(match(levels(newstrat), levels(oldstrat))))) 
-                stop("New data has a strata not found in the original model")
-            else newstrat <- factor(newstrat, levels=levels(oldstrat)) #give it all
+            if (!is.null(oldstrat)) {
+                if (any(is.na(match(levels(newstrat), levels(oldstrat)))))
+                    stop("New data has a strata not found in the original model")
+                else newstrat <- factor(newstrat, levels=levels(oldstrat)) #give it all
+            }
             # Keep strata during contrast coding when they enter an interaction.
             if (strat.interaction) newx <- model.matrix(object, data=mf2)
             else if (length(strat.term$terms))
