@@ -18,6 +18,8 @@ cox.zph <- function(fit, transform='km', terms=TRUE, singledf =FALSE,
      }
 
     cget <- coxph.getdata(fit, y=TRUE, x=TRUE, stratax=TRUE, weights=TRUE)
+    # The native score routines require double weights, including frequencies.
+    cget$weights <- as.double(cget$weights)
     y <- cget$y
     ny <- ncol(y)
     event <- (y[,ny] ==1)
@@ -86,7 +88,7 @@ cox.zph <- function(fit, transform='km', terms=TRUE, singledf =FALSE,
                          'log'     = log(times),
                          'km' = {
                              temp <- survfitKM(factor(rep(1L, nrow(y))),
-                                               y, se.fit=FALSE)
+                                               y, weights=cget$weights, se.fit=FALSE)
                              # A nuisance to do left continuous KM
                              indx <- findInterval(times, temp$time, left.open=TRUE)
                              1.0 - c(1, temp$surv)[indx+1]
