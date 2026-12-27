@@ -66,6 +66,26 @@ brier <- function(fit, times, newdata, ties=TRUE, detail =FALSE, timefix=TRUE,
     else simple <- FALSE
     if (!simple) stop("delayed entry is not yet implemented")
     
+    if (ny == 3 && anyDuplicated(id)) {
+        # survcheck2 has ruled out gaps and overlap. Only the last stop
+        # is an endpoint. Earlier boundaries are not censoring times.
+        if (type != "counting") stop("multiple states are not supported")
+        group <- match(id, unique(id))
+        if (anyDuplicated(group[Y[,3] != 0]))
+            stop("recurrent events are not supported")
+        if (nrow(unique(data.frame(group, mf[-1]))) != max(group))
+            stop("time-varying predictors or weights are not supported")
+        ord <- order(group, Y[,2])
+        last <- ord[!duplicated(group[ord], fromLast=TRUE)]
+        if (any(Y[-last,3] != 0))
+            stop("events before the last interval are not supported")
+        Y <- Surv(Y[last,2], Y[last,3])
+        ny <- 2
+        n <- length(last)
+        data <- data[last, , drop=FALSE]
+        casewt <- casewt[last]
+    }
+
     # For baseline predicted probabilities, use the same approximations as the
     #  Cox model, if allowed by the 'efron' option.
     if (efron && fit$method == "efron") 

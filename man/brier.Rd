@@ -28,6 +28,12 @@ R-squared= 1- mse(fitted)/mse(null)}, the Brier score is formally only
 the numerator of the second term.  The rescaled value is much more
 useful, however.
 
+For start-stop data with a common start, supply a subject ID in the
+\code{coxph} call. Contiguous intervals with fixed predictors and weights
+and one terminal outcome contribute once per subject, in order of first
+appearance. Time-varying predictors, changing weights and recurrent events
+are unsupported.
+
 Many, perhaps even most algorithms do not properly deal with a tied
 censoring time/event time pair.  The \code{tied} option is present
 mostly verify that we get the same answer, when we make the same
