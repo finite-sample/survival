@@ -89,24 +89,27 @@ brier <- function(fit, times, newdata, ties=TRUE, detail =FALSE, timefix=TRUE,
     ntime <- length(times)
 
     # Censoring distribution
-    if (ties && length(unique(dtime)) > 1) {
-        # move the censorings just a bit to the right
-        mindiff <- min(diff(sort(unique(dtime))))
-        dtime <- dtime + ifelse(dstat==0, mindiff/2, 0)
-    }       
-                        
+    scoretime <- times
+    if (ties) {
+        # Use ranks so that censoring follows same-time events and scores
+        # without ever moving past a later evaluation time.
+        grid <- sort(unique(c(dtime, times)))
+        scoretime <- 2 * match(times, grid)
+        dtime <- 2 * match(dtime, grid) + (dstat == 0)
+    }
+
     c0 <- survfit0(survfit(Surv(dtime, 1-dstat) ~ 1, weights=casewt))
     b0 <- b1 <- matrix(0, nrow=n, ncol=ntime)
     casewt <- casewt/sum(casewt)
     brier <- matrix(0, ntime, 2)
     eff.n <- double(ntime)  # the effective n
     for (i in 1:ntime) {
-        indx <- findInterval(pmin(dtime, times[i]), c0$time) 
-        wt <- ifelse(dtime < times[i] & dstat==0, 0, casewt/c0$surv[indx])
+        indx <- findInterval(pmin(dtime, scoretime[i]), c0$time) 
+        wt <- ifelse(dtime < scoretime[i] & dstat==0, 0, casewt/c0$surv[indx])
         eff.n[i] <- 1/sum(wt^2)  # the sum of the weights is always 1
                      
-        b0[,i] <- ifelse(dtime > times[i], p0[i]^2, (dstat- p0[i])^2)
-        b1[,i] <- ifelse(dtime > times[i], p1[i,]^2, (dstat- p1[i,])^2)
+        b0[,i] <- ifelse(dtime > scoretime[i], p0[i]^2, (dstat- p0[i])^2)
+        b1[,i] <- ifelse(dtime > scoretime[i], p1[i,]^2, (dstat- p1[i,])^2)
         brier[i,] <- c(sum(wt*b0[,i]), sum(wt*b1[,i]))/ sum(wt)
     }       
     ret <- list(rsquared= 1- brier[,2]/brier[,1], brier=brier[,2], times=times)
