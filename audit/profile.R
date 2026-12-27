@@ -1,0 +1,8 @@
+library(survival)
+f <- coxph(Surv(rtime,recur)~age+meno+nodes, rotterdam)
+Rprof("perf.out",interval=.005)
+print(system.time(z <- brier(f, c(365,730,1095), detail=TRUE)))
+Rprof(NULL)
+print(head(summaryRprof("perf.out")$by.total,12))
+print(dim(z$phat))
+print(length(unique(rotterdam$rtime)))

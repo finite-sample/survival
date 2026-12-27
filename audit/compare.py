@@ -24,6 +24,17 @@ def direct(d, day, survival, after=False):
     return np.mean(weight * ((t > day) - survival) ** 2)
 
 
+def uncensored(train, test, day):
+    assert test.loc[test.event == 0, "time"].min() > day
+    y = Surv.from_arrays(train.event.astype(bool), train.time)
+    fit = CoxPHSurvivalAnalysis(ties="breslow", tol=1e-12)
+    fit.fit(train.iloc[:, 2:], y)
+    curves = fit.predict_survival_function(test.iloc[:, 2:])
+    return np.mean(
+        ((test.time > day) - np.array([f(day) for f in curves])) ** 2
+    )
+
+
 def run(folder):
     d = pd.read_csv(folder / "lung.csv")
     s = pd.read_csv(folder / "scores.csv")
@@ -43,7 +54,20 @@ def run(folder):
     s["agrees"] = np.isclose(s.brier, s.direct, atol=1e-8, rtol=0)
     print(s.to_string(index=False))
     s.to_csv(folder / "comparison.csv", index=False)
-    if "--strict" in sys.argv and not s.agrees.all():
+    c = pd.read_csv(folder / "cohorts.csv")
+    m = pd.read_csv(folder / "mortality.csv")
+    refs = {
+        "lung": uncensored(d, d, 60),
+        "holdout": uncensored(d.iloc[:114], d.iloc[114:], 60),
+        "filtered": uncensored(m, m, 365),
+    }
+    refs["split"] = refs["lung"]
+    refs["subset"] = refs["filtered"]
+    c["python"] = c["case"].map(refs)
+    c["agrees"] = np.isclose(c.score, c.python, atol=1e-8, rtol=0)
+    print(c.to_string(index=False))
+    c.to_csv(folder / "patients.csv", index=False)
+    if "--strict" in sys.argv and not (s.agrees.all() and c.agrees.all()):
         raise SystemExit(1)
 
 
