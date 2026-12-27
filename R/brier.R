@@ -75,8 +75,22 @@ brier <- function(fit, times, newdata, ties=TRUE, detail =FALSE, timefix=TRUE,
     p0 <- 1- summary(s0, times, extend=TRUE)$surv
 
     # model predictions
-    s1 <- survfit(fit, newdata=data, se.fit=FALSE)
-    p1 <- 1- summary(s1, times, extend=TRUE)$surv
+    Terms <- terms(fit)
+    if (missing(newdata) && identical(class(fit), "coxph") &&
+        type == "right" && length(fit$linear.predictors) == n &&
+        !length(unlist(attr(Terms, "specials"))) &&
+        is.null(attr(Terms, "offset")) && !any(attr(Terms, "order") > 1)) {
+        # For a single baseline, expand only the requested horizons.
+        # Apply risk before exponentiation so a tiny baseline survival
+        # does not round to zero before multiplication on the hazard scale.
+        base <- survfit(fit, se.fit=FALSE)
+        h <- summary(base, times, extend=TRUE)$cumhaz
+        p1 <- -expm1(-outer(h, exp(fit$linear.predictors)))
+        dimnames(p1) <- list(NULL, row.names(mf))
+    } else {
+        s1 <- survfit(fit, newdata=data, se.fit=FALSE)
+        p1 <- 1- summary(s1, times, extend=TRUE)$surv
+    }
     # With strata, summary stacks one curve per subject. A single
     # validation subject also yields a vector.
     if (length(p1) != length(times)*n)
