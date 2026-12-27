@@ -3,8 +3,22 @@ brier <- function(fit, times, newdata, ties=TRUE, detail =FALSE, timefix=TRUE,
     Call <- match.call()
     if (!inherits(fit, "coxph")) stop("fit must be a coxph object")
 
-    if (missing(newdata)) mf <- stats::model.frame(fit)
-    else mf <-stats::model.frame(fit, data=newdata)
+    if (missing(newdata)) {
+        mf <- stats::model.frame(fit)
+        # Predict on raw inputs (terms may be transformed), in fitted row order.
+        data <- as.data.frame(eval(fit$call$data, environment(terms(fit))))
+        rows <- match(row.names(mf), row.names(data))
+        if (anyNA(rows)) stop("cannot match fitted rows to original data")
+        data <- data[rows, , drop=FALSE]
+    } else {
+        data <- as.data.frame(newdata)
+        # model.frame.coxph replays the call in the formula environment.
+        # Supply the actual validation frame and discard the training subset.
+        validation <- fit
+        validation$call$subset <- NULL
+        mf <- do.call(stats::model.frame, list(formula=validation, data=data))
+        if (anyNA(mf)) stop("missing values in validation data")
+    }
     Y <- mf[[1]] # the survival object
     if (!is.Surv(Y)) stop("response must be a Surv object")
     type <- attr(Y, "type")
@@ -61,10 +75,13 @@ brier <- function(fit, times, newdata, ties=TRUE, detail =FALSE, timefix=TRUE,
     p0 <- 1- summary(s0, times, extend=TRUE)$surv
 
     # model predictions
-    if (missing(newdata))
-        s1 <- survfit(fit, newdata= fit$call$data, se.fit=FALSE)# FALSE is faster
-    else s1 <- survfit(fit, newdata= newdata, se.fit=FALSE)
+    s1 <- survfit(fit, newdata=data, se.fit=FALSE)
     p1 <- 1- summary(s1, times, extend=TRUE)$surv
+    # With strata, summary stacks one curve per subject. A single
+    # validation subject also yields a vector.
+    if (length(p1) != length(times)*n)
+        stop("expected one prediction per outcome and time")
+    if (is.null(dim(p1))) dim(p1) <- c(length(times), n)
 
     dtime <- Y[,ny-1]  # time and status in the data
     dstat <- Y[,ny]
@@ -72,7 +89,7 @@ brier <- function(fit, times, newdata, ties=TRUE, detail =FALSE, timefix=TRUE,
     ntime <- length(times)
 
     # Censoring distribution
-    if (ties) {
+    if (ties && length(unique(dtime)) > 1) {
         # move the censorings just a bit to the right
         mindiff <- min(diff(sort(unique(dtime))))
         dtime <- dtime + ifelse(dstat==0, mindiff/2, 0)
