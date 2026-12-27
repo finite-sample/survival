@@ -32,3 +32,4 @@ xconfig
 R/residuals.survfitcox.R
 man/gastric.Rd
 tests/zph2.R
+^audit$
