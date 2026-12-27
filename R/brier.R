@@ -104,7 +104,7 @@ brier <- function(fit, times, newdata, ties=TRUE, detail =FALSE, timefix=TRUE,
     brier <- matrix(0, ntime, 2)
     eff.n <- double(ntime)  # the effective n
     for (i in 1:ntime) {
-        indx <- findInterval(pmin(dtime, scoretime[i]), c0$time) 
+        indx <- findInterval(pmin(dtime, scoretime[i]), c0$time)
         wt <- ifelse(dtime < scoretime[i] & dstat==0, 0, casewt/c0$surv[indx])
         eff.n[i] <- 1/sum(wt^2)  # the sum of the weights is always 1
                      
